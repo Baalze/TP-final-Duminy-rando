@@ -1,0 +1,17 @@
+name: Application Pipeline
+
+on:
+  push:
+
+jobs:
+  validate-code:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout du code source
+        uses: actions/checkout@v4
+
+      - name: Installation propre des dépendances Node.js
+        run: npm ci
+
+      - name: Exécution de la suite complète de tests
+        run: npm test
