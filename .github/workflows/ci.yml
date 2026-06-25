@@ -1,11 +1,31 @@
 name: Application Pipeline
 
+permissions:
+  contents: read
+  checks: write
+  security-events: write
+  actions: read
+
+
 on:
   push:
+  workflow_dispatch:
+    inputs:
+      target_sub_env:
+        description: 'Sous-environnement cible (ex: sandbox)'
+        required: false
+        type: string
+  schedule:
+    - cron: '0 0 * * *'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate-code:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout du code source
         uses: actions/checkout@v4
@@ -37,3 +57,25 @@ jobs:
         run: |
           echo "L'environnement actuel est : $MY_ENV"
           echo "La clé AWS secrète est : $MY_SECRET"
+
+  deploy-staging-prod:
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    environment: production
+    steps:
+      - name: Simulation du déploiement
+        run: echo "Déploiement en production en cours après validation humaine..."
+
+security-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout du code source
+        uses: actions/checkout@v4
+
+      - name: Initialisation de CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: javascript
+
+      - name: Analyse des vulnérabilités (SAST)
+        uses: github/codeql-action/analyze@v3
