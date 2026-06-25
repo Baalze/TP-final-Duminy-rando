@@ -10,8 +10,30 @@ jobs:
       - name: Checkout du code source
         uses: actions/checkout@v4
 
+      - name: Mise en cache des dépendances npm
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+
       - name: Installation propre des dépendances Node.js
-        run: npm ci
+        run: |
+          echo "::group::Installation des modules Node.js"
+          npm ci
+          echo "::endgroup::"
 
       - name: Exécution de la suite complète de tests
         run: npm test
+      - name: Publication du rapport de tests
+        uses: mikepenz/action-junit-report@v4
+        if: always()
+        with:
+          report_paths: 'junit.xml'
+
+      - name: Vérification du masquage des secrets
+        env:
+          MY_ENV: ${{ vars.APP_ENVIRONMENT }}
+          MY_SECRET: ${{ secrets.AWS_SECRET_KEY }}
+        run: |
+          echo "L'environnement actuel est : $MY_ENV"
+          echo "La clé AWS secrète est : $MY_SECRET"
