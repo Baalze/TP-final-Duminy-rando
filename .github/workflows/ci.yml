@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate-code:
+  build-and-test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -66,7 +66,7 @@ jobs:
       - name: Simulation du déploiement
         run: echo "Déploiement en production en cours après validation humaine..."
 
-security-scan:
+  security-scan:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout du code source

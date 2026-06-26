@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[[rules]]
+id = "corporate-api-token"
+description = "Token d'API interne de l'entreprise"
+regex = '''(?i)mycorp_[a-zA-Z0-9]{24}'''

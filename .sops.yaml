@@ -1,0 +1,8 @@
+creation_rules:
+  # Le fichier DEV est accessible par le Développeur ET l'Ops
+  - path_regex: secrets-dev\.yaml$
+    age: "age1wc37gy2g7gj5a9eg5n8uf7wxnhwv3wjly3dtev0gu3s438e3dv8suuwjpv,age1nl9f5t2ftgnz3udugz9lsvsn9fwscwnrrut2mtqsg6rvqyjtdpus6ymzmy"
+  
+  # Le fichier PROD est accessible UNIQUEMENT par l'Ops
+  - path_regex: secrets-prod\.yaml$
+    age: "age1nl9f5t2ftgnz3udugz9lsvsn9fwscwnrrut2mtqsg6rvqyjtdpus6ymzmy"
