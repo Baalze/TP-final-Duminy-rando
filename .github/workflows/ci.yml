@@ -58,6 +58,27 @@ jobs:
           echo "L'environnement actuel est : $MY_ENV"
           echo "La clé AWS secrète est : $MY_SECRET"
 
+      - name: Installation de SOPS et Age
+        run: sudo apt install -y sops age
+
+      - name: Déchiffrement des secrets
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+        run: |
+          echo "$SOPS_AGE_KEY" > key.txt
+          export SOPS_AGE_KEY_FILE=key.txt
+          sops -d secrets-prod.yaml > secrets-decrypted.yaml
+
+        - name: Injection hermétique au runtime
+          run: |
+          # Lecture sécurisée en utilisant des guillemets pour éviter le word splitting
+          while IFS=': ' read -r key value; do
+             # Nettoyage des guillemets et protection de la valeur
+             clean_value="$(echo "${value}" | tr -d '"')"
+             echo "${key}=${clean_value}" >> "$GITHUB_ENV"
+          done < "secrets-decrypted.yaml"
+
+
   deploy-staging-prod:
     runs-on: ubuntu-latest
     needs: build-and-test
